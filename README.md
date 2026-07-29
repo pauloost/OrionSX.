@@ -1,4 +1,22 @@
-# ARMSX2 — Native ARM64 JIT Fork of PCSX2
+# OrionSX — prévia Android ARM64
+
+OrionSX é uma compilação Android independente e modificada, sob GPLv3,
+derivada do [ARMSX2](https://github.com/ARMSX2/ARMSX2) e do
+[PCSX2](https://github.com/PCSX2/pcsx2). Esta prévia prioriza controles
+completos na tela, identidade de instalação separada (`com.orionsx.preview`),
+armazenamento restrito do Android e um perfil inicial conservador para o
+RedMagic 10 Pro.
+
+O projeto não inclui BIOS nem jogos. Use somente arquivos extraídos de hardware
+e mídias que você possui legalmente. OrionSX não é afiliado nem endossado pela
+Sony. O software é distribuído sem garantia; consulte `COPYING.GPLv3`.
+
+O estado e o contrato reproduzível da Etapa 1 estão em
+[`docs/orionsx/ETAPA-1-FUNDACAO.md`](docs/orionsx/ETAPA-1-FUNDACAO.md).
+
+## Projeto-base preservado
+
+### ARMSX2 — Native ARM64 JIT Fork of PCSX2
 [![All Platforms](https://img.shields.io/github/actions/workflow/status/ARMSX2/ARMSX2/build-all.yml?branch=master&label=All%20Platforms)](https://github.com/ARMSX2/ARMSX2/actions/workflows/build-all.yml)
 
 ARMSX2 is a free and open-source PlayStation 2 (PS2) emulator based on PCSX2. Its purpose is to emulate the PS2's hardware, using a combination of MIPS CPU [Interpreters](<https://en.wikipedia.org/wiki/Interpreter_(computing)>), [Recompilers](https://en.wikipedia.org/wiki/Dynamic_recompilation) and a [Virtual Machine](https://en.wikipedia.org/wiki/Virtual_machine) which manages hardware states and PS2 system memory. This allows you to play PS2 games on your phone, PC, or gaming handheld, with many additional features and benefits.

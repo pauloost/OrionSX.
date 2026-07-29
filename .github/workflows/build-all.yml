@@ -127,12 +127,11 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      # NDK matches the version AGP resolves to (build.gradle.kts pins none, so it
-      # uses AGP's default 28.2.13676358); cmake 3.31.6 matches the pin in
-      # build.gradle.kts. 3.22.1 (AGP's default) is the shaderc deps' exact
-      # cmake_minimum_required floor and fails to configure spirv-tools.
+      # Keep these versions identical to platforms/android/orionsx-toolchain.lock.
+      # CMake is explicitly pinned to 3.22.1 in app/build.gradle.kts; installing a
+      # different version here only makes AGP download 3.22.1 again during the build.
       - name: Install NDK + CMake
-        run: yes | sdkmanager "ndk;28.2.13676358" "cmake;3.31.6" >/dev/null || true
+        run: yes | sdkmanager "ndk;28.2.13676358" "cmake;3.22.1" >/dev/null
 
       # shaderc's SPIRV-Tools/glslang/etc. are fetched on demand (not vendored,
       # not submodules), so `submodules: recursive` above does not provide them.
@@ -142,8 +141,8 @@ jobs:
       # librashader is built by cargo for the Android target; the runner's
       # rustup only ships the host std, so the cargo step dies with
       # "error[E0463]: can't find crate for `core`" without this.
-      - name: Install Rust Android target
-        run: rustup target add aarch64-linux-android
+      - name: Install pinned Rust Android toolchain
+        run: rustup toolchain install 1.97.1 --profile minimal --target aarch64-linux-android
 
       - name: Build release APK
         run: ./gradlew :app:assembleRelease --stacktrace

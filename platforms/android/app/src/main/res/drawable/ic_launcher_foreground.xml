@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  savetowerforeground is a fully pre-composed icon (tower + its own dark radial
+  orionsx_icon_art is a fully pre-composed icon (orbital O/X + dark radial
   background) that fills the whole 1024px square. Dropping it straight into an
   adaptive-icon <foreground> with gravity="fill" stretches it across the entire
   108dp layer, so the launcher mask (which only shows the centre ~72dp safe zone)
@@ -15,5 +15,5 @@
         android:antialias="true"
         android:dither="true"
         android:gravity="fill"
-        android:src="@drawable/savetowerforeground" />
+        android:src="@drawable/orionsx_icon_art" />
 </inset>

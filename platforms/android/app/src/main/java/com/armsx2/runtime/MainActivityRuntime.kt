@@ -1609,11 +1609,11 @@ open class MainActivityRuntime : ComponentActivity() {
         // settings from the in-folder mirror, or seed from the folder's old PCSX2-Android.ini,
         // BEFORE the core loads/rewrites it. No-op (guarded) for anyone already on the new UI.
         runCatching { com.armsx2.config.ConfigStore.reconcileReusedFolder() }
-        // A genuinely empty install gets capability-aware frame-queue defaults only
-        // after reused-folder recovery had its chance. Capable handhelds start in
-        // low-latency mode (queue 0); low-end devices retain the smoother queue 2.
-        runCatching { com.armsx2.config.ConfigStore.seedFreshInstallDefaults(applicationContext) }
-        // One-time: existing capable devices also get the Low Latency default (matches fresh installs).
+        // A genuinely empty install gets conservative device-profile defaults only
+        // after reused-folder recovery had its chance. Existing choices are untouched.
+        runCatching { com.armsx2.config.ConfigStore.seedFreshInstallDefaults() }
+        // One-time correction for installs that briefly received a zero-frame
+        // presentation queue: restore the stable two-frame default.
         runCatching { com.armsx2.config.ConfigStore.migrateLowLatencyOff(applicationContext) }
         // Steer the renderer's Auto resolution to Vulkan HW on Adreno (tile-memory framebuffer-fetch
         // fast path); Mali/others stay on OpenGL. Sets a native flag GSUtil::GetPreferredRenderer reads

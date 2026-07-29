@@ -7,8 +7,8 @@ The Android app version is configured in `app/build.gradle.kts` under
 `android.defaultConfig`:
 
 ```kotlin
-versionCode = providers.gradleProperty("armsx2.versionCode").orNull?.toInt() ?: 1088
-versionName = providers.gradleProperty("armsx2.versionName").orNull ?: "2.5.8"
+versionCode = providers.gradleProperty("armsx2.versionCode").orNull?.toInt() ?: 1001
+versionName = providers.gradleProperty("armsx2.versionName").orNull ?: "0.1.0-alpha.1"
 ```
 
 Change `versionName` to the user-facing release version and increment the integer

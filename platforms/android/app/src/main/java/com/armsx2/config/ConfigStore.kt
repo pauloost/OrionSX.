@@ -55,7 +55,8 @@ object ConfigStore {
     private const val KEY_FOLDER_RECONCILE = "config.migrated.folderReconcile"
     // Mirror of the settings, written INTO the data folder so a later fresh install that
     // reuses the same folder can restore them (SharedPreferences don't survive uninstall).
-    private const val BACKUP_FILENAME = "armsx2-settings.json"
+    private const val BACKUP_FILENAME = "orionsx-settings.json"
+    private const val LEGACY_BACKUP_FILENAME = "armsx2-settings.json"
     private fun keyForGame(serial: String) = "config.game.$serial"
 
     fun loadGlobal(): Settings {
@@ -181,18 +182,13 @@ object ConfigStore {
      * Persist capability-aware defaults only when this is genuinely a fresh install.
      *
      * Call after [reconcileReusedFolder]: a reused data directory gets first chance to
-     * restore its prior global settings, while an empty install starts with the
-     * zero-frame GS queue on capable devices. Low-end devices retain the smoother
-     * two-frame queue. Once persisted, this never changes an existing user's choice.
+     * restore its prior global settings. A truly empty install gets only the
+     * conservative, reversible defaults in [DeviceProfiles]. Once persisted,
+     * this never changes an existing user's choice.
      */
-    fun seedFreshInstallDefaults(context: android.content.Context) {
+    fun seedFreshInstallDefaults() {
         if (MainActivityRuntime.prefs.getString(KEY_GLOBAL, null) != null) return
-        // Low Latency (zero-frame GS queue) is NOT the default any more — it was briefly seeded on
-        // capable devices, but a zero-frame queue gives the GS thread no slack and cost smoothness
-        // on too many setups. Everyone starts on PCSX2's two-frame queue and can opt in from the
-        // Performance tab. Settings.vsyncQueueSize already defaults to 2, so this just materialises
-        // the global save that the rest of the config layer keys "is this a fresh install?" off.
-        saveGlobal(Settings())
+        saveGlobal(DeviceProfiles.freshInstallDefaults())
     }
 
     // Migration 1 (config.migrated.lowLatencyDefault) flipped existing capable devices ON. It is
@@ -305,9 +301,9 @@ object ConfigStore {
     // means anyone ALREADY on the new UI is never touched: with settings present there is
     // nothing to recover, so this can only ADD when there are none, never overwrite.
 
-    private fun backupFile(): File? {
+    private fun backupFile(filename: String = BACKUP_FILENAME): File? {
         val root = MainActivityRuntime.currentInitDataRoot()?.takeIf { it.isNotBlank() } ?: return null
-        return File(root, BACKUP_FILENAME)
+        return File(root, filename)
     }
 
     /** Write the in-folder settings mirror (global + every per-game blob). Cheap; called
@@ -339,9 +335,16 @@ object ConfigStore {
         // Hard guard: an existing new-UI user (has config.global) is off-limits.
         if (MainActivityRuntime.prefs.getString(KEY_GLOBAL, null) != null) return
 
-        // (1) Lossless restore from the in-folder mirror (written by a prior new-UI install).
-        val mirror = backupFile()
-        if (mirror != null && mirror.exists() && mirror.length() > 0L) {
+        // (1) Lossless restore from OrionSX's mirror, falling back to the legacy
+        // ARMSX2 filename so a user can migrate an existing data folder once. New
+        // writes use an OrionSX-specific file and therefore cannot clobber ARMSX2's
+        // mirror when both independently signed apps coexist.
+        val mirrors = listOfNotNull(
+            backupFile(),
+            backupFile(LEGACY_BACKUP_FILENAME),
+        ).distinctBy { it.absolutePath }
+        for (mirror in mirrors) {
+            if (!mirror.exists() || mirror.length() <= 0L) continue
             val restored = runCatching {
                 val root = JSONObject(mirror.readText())
                 root.optJSONObject("global")?.let { g ->
