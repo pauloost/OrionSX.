@@ -5,13 +5,10 @@
   must NEVER exist for the play flavor:
     - MANAGE_EXTERNAL_STORAGE in a Play upload triggers Google's All Files
       Access policy review/rejection.
-    - REQUEST_INSTALL_PACKAGES lets the in-app updater install a downloaded
-      APK; a self-updating app is a hard Play-policy violation (Play must own
-      updates), so it can never ship in the AAB.
-  The play flavor inherits the clean src/main manifest (no src/play manifest),
-  so it can never pick these up; STORAGE_ALL_FILES / IN_APP_UPDATER (BuildConfig)
-  gate the runtime use, and build-play-aab.sh asserts both permissions are
-  absent from the bundle.
+  OrionSX does not currently request REQUEST_INSTALL_PACKAGES at all. If a
+  future release channel adds self-update, that permission and its FileProvider
+  must stay isolated from Play. The play flavor inherits the clean src/main
+  manifest, and STORAGE_ALL_FILES / IN_APP_UPDATER gate runtime use.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
@@ -19,21 +16,8 @@
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
         tools:ignore="ScopedStorage" />
 
-    <!-- In-app GitHub-release updater (github flavor only) — install the downloaded APK. -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-
-    <!-- FileProvider that hands the downloaded update APK to the package installer. Github flavor
-         only (merged into the main <application>); never present in the play build. -->
-    <application>
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.updateprovider"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/update_paths" />
-        </provider>
-    </application>
+    <!-- OrionSX preview intentionally has no self-updater or package-installer permission.
+         Its release channel and stable signing identity do not exist yet; pointing this build
+         at ARMSX2 releases would offer an incompatible package signed by another project. -->
 
 </manifest>

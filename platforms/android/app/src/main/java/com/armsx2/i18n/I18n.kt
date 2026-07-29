@@ -130,10 +130,22 @@ object I18n {
         tables[code] = map
     }
 
-    /** Look up a key. Falls back to the English string, then to the key itself. */
+    /**
+     * Look up a key. Falls back to the English string, then to the key itself.
+     *
+     * Translation files belong to the upstream codebase and intentionally stay
+     * merge-friendly. Branding is applied at the final lookup boundary so every
+     * locale says OrionSX without duplicating a mechanical edit across 19 JSON files.
+     * Repository names rendered directly by the About screen are not touched, which
+     * preserves the required ARMSX2/PCSX2 attribution.
+     */
     fun get(key: String): String {
-        if (current != "en") tables[current]?.get(key)?.let { if (it.isNotEmpty()) return it }
-        return EN[key] ?: key
+        val value = if (current != "en") {
+            tables[current]?.get(key)?.takeIf { it.isNotEmpty() } ?: EN[key] ?: key
+        } else {
+            EN[key] ?: key
+        }
+        return if (key == "about.legal") value else value.replace("ARMSX2", "OrionSX")
     }
 
     val isRtl: Boolean get() = languages.firstOrNull { it.code == current }?.rtl == true
@@ -177,8 +189,10 @@ val EN: Map<String, String> = mapOf(
     "about.display" to "Display",
     "about.architecture" to "Architecture",
     "about.pageSize" to "Memory page",
+    "about.upstreamCommit" to "Upstream commit",
     "about.pcsx2.title" to "PCSX2 project",
     "about.pcsx2.description" to "ARMSX2 is built on the open-source PCSX2 emulator.",
+    "about.legal" to "OrionSX is an independent GPLv3 build based on ARMSX2/PCSX2. It is not affiliated with or endorsed by Sony. BIOS files and games are not included; use only files you legally own.",
     // --- drawer About section: external links ---
     "about.section.header" to "About",
     "about.discord" to "Discord",
@@ -305,7 +319,7 @@ val EN: Map<String, String> = mapOf(
     "app.keyboard.systemIme" to "Use system keyboard",
     "app.keyboard.systemIme.desc" to "Type with your phone's own keyboard instead of the built-in one when searching or renaming games. The built-in keyboard is recommended if you play with a controller, because it can be navigated with the D-pad.",
     "app.bootLogo" to "Boot animation",
-    "app.bootLogo.desc" to "Play the ARMSX2 intro video when the app starts.",
+    "app.bootLogo.desc" to "Show the OrionSX splash screen when the app starts.",
     "app.toolbarPosition" to "Library toolbar",
     "app.toolbarPosition.top" to "Top",
     "app.toolbarPosition.bottom" to "Bottom",
@@ -1357,6 +1371,7 @@ val EN: Map<String, String> = mapOf(
     "setup.step.appData.description.play" to "Where memory cards, save states, and configs are stored. Internal uses your main device storage; SD Card uses a memory card if one is present. (Game ROMs are added separately.)",
     "setup.step.appData.title" to "App Data Folder",
     "setup.step.bios.description" to "Pick a folder of PS2 BIOS files to start playing — every BIOS inside is added.",
+    "setup.legalFiles" to "OrionSX does not include a BIOS or games. Import only files dumped from hardware and media you legally own.",
     "setup.step.bios.title" to "BIOS Location",
     "bios.boot.title" to "Boot BIOS",
     "bios.perGame.menu" to "Per-game BIOS",
@@ -1364,6 +1379,9 @@ val EN: Map<String, String> = mapOf(
     "bios.thisGame.active" to "✓ This game",
     "bios.useGlobal" to "Use global",
     "setup.step.rom.description" to "Pick one or more folders where you keep your PS2 games. Supports ISO, CHD, BIN, IMG, MDF, and GZ.",
+    "setup.touch.benefit" to "Complete on-screen PS2 controls — no physical controller required",
+    "setup.touch.readyTitle" to "Touch controls",
+    "setup.touch.readyValue" to "On-screen and ready",
     "setup.step.rom.title" to "ROM Location",
     "setup.storageChooser.customFolder" to "Custom Folder…",
     "setup.storageChooser.description" to "Internal lives in app-private storage (wiped on uninstall). SD Card creates ",

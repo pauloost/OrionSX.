@@ -11,7 +11,10 @@ val armsx2NativeLibName = providers.gradleProperty("armsx2.nativeLibName").orEls
 val armsx2Pgo = providers.gradleProperty("armsx2.pgo").orElse("none") // none | generate | optimize
 val armsx2PgoProfile = providers.gradleProperty("armsx2.pgoProfile").orElse("") // abs path to merged .profdata (optimize)
 val armsx2HostPageSize = providers.gradleProperty("armsx2.hostPageSize").orElse("0x1000")
-val armsx2ApplicationId = providers.gradleProperty("armsx2.applicationId").orElse("com.armsx2")
+// OrionSX preview uses its own install identity, so it can coexist with upstream
+// ARMSX2 and can never overwrite an upstream install by accident. A production
+// applicationId will only be frozen after the QA build passes on real hardware.
+val armsx2ApplicationId = providers.gradleProperty("armsx2.applicationId").orElse("com.orionsx.preview")
 val armsx2SigningPropertiesFile = rootProject.file("armsx2_keystore.properties")
 val armsx2SigningProperties = Properties().apply {
     if (armsx2SigningPropertiesFile.isFile) {
@@ -64,8 +67,13 @@ android {
         applicationId = armsx2ApplicationId.get()
         minSdk = 26
         targetSdk = 37
-        versionCode = providers.gradleProperty("armsx2.versionCode").orNull?.toInt() ?: 1088
-        versionName = providers.gradleProperty("armsx2.versionName").orNull ?: "2.6.1"
+        versionCode = providers.gradleProperty("armsx2.versionCode").orNull?.toInt() ?: 1001
+        versionName = providers.gradleProperty("armsx2.versionName").orNull ?: "0.1.0-alpha.1"
+        buildConfigField(
+            "String",
+            "UPSTREAM_COMMIT",
+            "\"583aae77e5bff18d769d28db37c4f757e448db0f\"",
+        )
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
@@ -162,10 +170,9 @@ android {
         create("github") {
             dimension = "store"
             buildConfigField("boolean", "STORAGE_ALL_FILES", "true")
-            // In-app GitHub-release updater. Github flavor only — Play forbids self-updating,
-            // so the real updater + REQUEST_INSTALL_PACKAGES live in src/github and this stays
-            // false for play (which uses the src/play no-op stub).
-            buildConfigField("boolean", "IN_APP_UPDATER", "true")
+            // OrionSX has no release channel yet. Keep self-update disabled so a preview build
+            // can never offer an upstream ARMSX2 APK with a different package/signature.
+            buildConfigField("boolean", "IN_APP_UPDATER", "false")
         }
         create("play") {
             dimension = "store"
@@ -188,10 +195,9 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-    // NATIVE BUILD DISABLED for the recovered tree: the prebuilt native .so files
-    // (extracted from vc1063 into src/main/jniLibs/arm64-v8a) are packaged directly,
-    // so UI/Kotlin iteration doesn't require recompiling the C++ core. Re-enable this
-    // block (and the per-buildType cmake blocks above) to rebuild native from source.
+    // Native core build. Keep this version synchronized with the CI workflow and
+    // orionsx-toolchain.lock; AGP otherwise downloads a second CMake revision at
+    // configuration time and the build stops being reproducible.
     externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")

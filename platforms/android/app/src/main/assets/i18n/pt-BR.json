@@ -762,8 +762,12 @@
  "setup.step.appData.description.play": "Onde memory cards, save states e configurações são guardados. Interno usa o armazenamento principal do aparelho; Cartão SD usa um cartão de memória, se houver um presente. (As ROMs de jogos são adicionadas à parte.)",
  "setup.step.appData.title": "Pasta de Dados do App",
  "setup.step.bios.description": "Selecione um arquivo de BIOS de PS2 para começar a jogar seus jogos.",
+ "setup.legalFiles": "O OrionSX não inclui BIOS nem jogos. Importe apenas arquivos extraídos de hardware e mídias que você possui legalmente.",
  "setup.step.bios.title": "Local da BIOS",
  "setup.step.rom.description": "Escolha uma ou mais pastas onde você guarda seus jogos de PS2. Suporta ISO, CHD, BIN, IMG, MDF e GZ.",
+ "setup.touch.benefit": "Controles completos de PS2 na tela — não exige controle físico",
+ "setup.touch.readyTitle": "Controles por toque",
+ "setup.touch.readyValue": "Na tela e prontos",
  "setup.step.rom.title": "Local das ROMs",
  "setup.storageChooser.customFolder": "Pasta Personalizada…",
  "setup.storageChooser.description": "Interno fica no armazenamento privado do app (apagado ao desinstalar). Cartão SD cria ",
@@ -838,7 +842,9 @@
  "about.display": "Tela",
  "about.architecture": "Arquitetura",
  "about.pageSize": "Página de memória",
+ "about.upstreamCommit": "Commit do projeto-base",
  "about.pcsx2.title": "Projeto PCSX2",
  "about.pcsx2.description": "O ARMSX2 é baseado no emulador PCSX2 de código aberto.",
+ "about.legal": "O OrionSX é uma compilação independente sob GPLv3 baseada em ARMSX2/PCSX2. Não é afiliado nem endossado pela Sony. BIOS e jogos não estão incluídos; use apenas arquivos que você possui legalmente.",
  "about.repository.description": "Abra o código-fonte, as versões e o rastreador de problemas."
 }

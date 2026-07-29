@@ -1,10 +1,8 @@
 package com.armsx2
 
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.view.View
-import android.widget.VideoView
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.core.view.WindowCompat
@@ -12,11 +10,10 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
 /**
- * Boot splash: plays the bundled ARMSX2 intro video (res/raw/boot_intro.mp4) once per
- * process, then hands off to Main. Tapping, the Back button, a hard timeout, and any
- * playback error all fall through to the app so a bad codec or slow decode never
- * strands the user on a black screen. The splash is opt-out via the "ui.bootLogo"
- * preference (App settings, default on) — when disabled it launches Main immediately.
+ * Lightweight OrionSX splash shown once per process, then hands off to Main.
+ * It uses only static Android resources: there is no video decoder startup,
+ * black-frame race, audio focus request, or codec-specific failure path.
+ * Tapping or pressing Back skips it immediately.
  */
 class BootSplashActivity : ComponentActivity() {
     private var launchedMain = false
@@ -24,9 +21,8 @@ class BootSplashActivity : ComponentActivity() {
     private val timeoutRunnable = Runnable { launchMainAndFinish() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // The manifest theme (Theme.ARMSX2.Boot) already paints the window black,
-        // matching the video's black FrameLayout — no per-theme override, so a
-        // light-mode device never flashes white before the first decoded frame.
+        // The manifest boot theme paints the window dark before this static layout
+        // is inflated, so a light-mode device never flashes white at process start.
         super.onCreate(savedInstanceState)
         applyImmersiveUi()
 
@@ -44,25 +40,9 @@ class BootSplashActivity : ComponentActivity() {
 
         setContentView(R.layout.activity_boot_splash)
         rootView = findViewById(R.id.boot_splash_root)
-        val videoView = findViewById<VideoView?>(R.id.boot_splash_video)
         rootView?.apply {
             setOnClickListener { launchMainAndFinish() }
             postDelayed(timeoutRunnable, HARD_TIMEOUT_MS)
-        }
-        if (videoView != null) {
-            videoView.setOnClickListener { launchMainAndFinish() }
-            videoView.setVideoURI(Uri.parse("android.resource://$packageName/${R.raw.boot_intro}"))
-            videoView.setOnPreparedListener { mp ->
-                mp.isLooping = false
-                videoView.start()
-            }
-            videoView.setOnCompletionListener { launchMainAndFinish() }
-            videoView.setOnErrorListener { _, _, _ ->
-                launchMainAndFinish()
-                true
-            }
-        } else {
-            launchMainAndFinish()
         }
     }
 
@@ -120,6 +100,6 @@ class BootSplashActivity : ComponentActivity() {
 
     private companion object {
         var playedThisProcess = false
-        const val HARD_TIMEOUT_MS = 6000L
+        const val HARD_TIMEOUT_MS = 700L
     }
 }

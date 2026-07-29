@@ -349,12 +349,14 @@ private fun WelcomePage(compact: Boolean) {
                 SetupBenefit("01", str("setup.step.appData.title"))
                 SetupBenefit("02", str("setup.step.bios.title"))
                 SetupBenefit("03", str("setup.step.rom.title"))
+                SetupBenefit("04", str("setup.touch.benefit"))
             }
         } else {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 SetupBenefit("01", str("setup.step.appData.title"), Modifier.weight(1f))
                 SetupBenefit("02", str("setup.step.bios.title"), Modifier.weight(1f))
                 SetupBenefit("03", str("setup.step.rom.title"), Modifier.weight(1f))
+                SetupBenefit("04", str("setup.touch.benefit"), Modifier.weight(1f))
             }
         }
     }
@@ -468,6 +470,12 @@ private fun androidx.compose.foundation.layout.RowScope.StorageChoices(
 @Composable
 private fun BiosPage(state: OnboardingUiState, compact: Boolean, onPick: () -> Unit, onSelectBios: (BiosCandidate) -> Unit) {
     SetupPage(str("setup.page.bios.title"), str("setup.step.bios.description")) {
+        Text(
+            str("setup.legalFiles"),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(14.dp))
         when {
             state.biosInfo == null -> {
                 ChoiceCard(
@@ -617,12 +625,14 @@ private fun ReadyPage(state: OnboardingUiState, compact: Boolean) {
                 SummaryCard(str("setup.step.appData.title"), when (state.systemLocation) { StorageLocation.Internal -> str("setup.storageChooser.internalShort"); StorageLocation.SdCard -> str("setup.systemDir.sdCard"); StorageLocation.Custom -> str("setup.storageChooser.customShort") })
                 SummaryCard(str("setup.step.bios.title"), state.biosInfo?.versionString ?: str("setup.status.notSelected"))
                 SummaryCard(str("setup.step.rom.title"), state.gameFolders.size.toString())
+                SummaryCard(str("setup.touch.readyTitle"), str("setup.touch.readyValue"))
             }
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 SummaryCard(str("setup.step.appData.title"), when (state.systemLocation) { StorageLocation.Internal -> str("setup.storageChooser.internalShort"); StorageLocation.SdCard -> str("setup.systemDir.sdCard"); StorageLocation.Custom -> str("setup.storageChooser.customShort") }, Modifier.weight(1f))
                 SummaryCard(str("setup.step.bios.title"), state.biosInfo?.versionString ?: str("setup.status.notSelected"), Modifier.weight(1f))
                 SummaryCard(str("setup.step.rom.title"), state.gameFolders.size.toString(), Modifier.weight(1f))
+                SummaryCard(str("setup.touch.readyTitle"), str("setup.touch.readyValue"), Modifier.weight(1f))
             }
         }
     }
